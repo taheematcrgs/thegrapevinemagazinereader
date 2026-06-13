@@ -13,4 +13,8 @@ export interface SiteSettingsInput {
   accentColor?: string;
   aboutText?: string;
   navItems?: string;
+  logoLetter?: string;
+  logoImageUrl?: string;
+  latestSectionTitle?: string;
+  heroTagline?: string;
 }

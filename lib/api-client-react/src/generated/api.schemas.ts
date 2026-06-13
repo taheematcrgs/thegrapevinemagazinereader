@@ -120,6 +120,11 @@ export interface SiteSettings {
   accentColor: string;
   aboutText: string;
   navItems: string;
+  logoLetter: string;
+  /** @nullable */
+  logoImageUrl?: string | null;
+  latestSectionTitle: string;
+  heroTagline: string;
 }
 
 export interface SiteSettingsInput {
@@ -129,6 +134,10 @@ export interface SiteSettingsInput {
   accentColor?: string;
   aboutText?: string;
   navItems?: string;
+  logoLetter?: string;
+  logoImageUrl?: string;
+  latestSectionTitle?: string;
+  heroTagline?: string;
 }
 
 export type ListArticlesParams = {

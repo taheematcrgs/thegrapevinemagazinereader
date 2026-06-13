@@ -4,6 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
 import { Clock, ArrowRight } from "lucide-react";
+import { useSiteSettings } from "@/lib/site-settings";
 
 const stagger = { animate: { transition: { staggerChildren: 0.07 } } };
 const fadeUp = {
@@ -15,6 +16,7 @@ export default function Home() {
   const { data: featuredArticles, isLoading: isLoadingFeatured } = useGetFeaturedArticles();
   const { data: latestArticles, isLoading: isLoadingLatest } = useGetLatestArticles({ limit: 7 });
   const { data: categories, isLoading: isLoadingCategories } = useListCategories();
+  const { settings } = useSiteSettings();
 
   const heroArticle = featuredArticles?.[0] || latestArticles?.[0];
   const gridArticles = latestArticles?.filter(a => a.id !== heroArticle?.id).slice(0, 6) || [];
@@ -37,7 +39,7 @@ export default function Home() {
                     whileHover={{ scale: 1.06, y: -3 }}
                     whileTap={{ scale: 0.95 }}
                     transition={{ type: "spring", stiffness: 450, damping: 20 }}
-                    className="flex-shrink-0 glass-card px-4 py-2 rounded-full text-sm font-semibold cursor-pointer"
+                    className="flex-shrink-0 glass-card px-4 py-2 rounded-full text-sm font-semibold cursor-pointer whitespace-nowrap"
                     style={{ borderLeft: `3px solid ${cat.color}` }}
                   >
                     {cat.name}
@@ -51,7 +53,7 @@ export default function Home() {
                   whileHover={{ scale: 1.06, y: -3 }}
                   whileTap={{ scale: 0.95 }}
                   transition={{ type: "spring", stiffness: 450, damping: 20 }}
-                  className="flex-shrink-0 glass-card px-4 py-2 rounded-full text-sm font-semibold cursor-pointer text-muted-foreground hover:text-foreground flex items-center gap-1.5"
+                  className="flex-shrink-0 glass-card px-4 py-2 rounded-full text-sm font-semibold cursor-pointer text-muted-foreground hover:text-foreground flex items-center gap-1.5 whitespace-nowrap"
                 >
                   All Issues <ArrowRight className="w-3.5 h-3.5" />
                 </motion.div>
@@ -139,7 +141,7 @@ export default function Home() {
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.12, duration: 0.4 }}
           className="flex items-center gap-4 mb-8">
-          <h2 className="text-2xl font-bold whitespace-nowrap">Latest Stories</h2>
+          <h2 className="text-2xl font-bold whitespace-nowrap">{settings.latestSectionTitle || "Latest Stories"}</h2>
           <div className="flex-grow h-px bg-black/10" />
         </motion.div>
 

@@ -367,6 +367,23 @@ paths:
               schema:
                 $ref: "#/components/schemas/Category"
 
+  /categories/{id}:
+    delete:
+      operationId: deleteCategory
+      tags: [categories]
+      summary: Delete category (admin only — must have no articles)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "400":
+          description: Category still has articles
+
   /site-settings:
     get:
       operationId: getSiteSettings
@@ -585,7 +602,7 @@ components:
 
     SiteSettings:
       type: object
-      required: [id, siteName, tagline, schoolName, accentColor, aboutText, navItems]
+      required: [id, siteName, tagline, schoolName, accentColor, aboutText, navItems, logoLetter, latestSectionTitle, heroTagline]
       properties:
         id:
           type: integer
@@ -600,6 +617,14 @@ components:
         aboutText:
           type: string
         navItems:
+          type: string
+        logoLetter:
+          type: string
+        logoImageUrl:
+          type: ["string", "null"]
+        latestSectionTitle:
+          type: string
+        heroTagline:
           type: string
 
     SiteSettingsInput:
@@ -616,4 +641,12 @@ components:
         aboutText:
           type: string
         navItems:
+          type: string
+        logoLetter:
+          type: string
+        logoImageUrl:
+          type: string
+        latestSectionTitle:
+          type: string
+        heroTagline:
           type: string

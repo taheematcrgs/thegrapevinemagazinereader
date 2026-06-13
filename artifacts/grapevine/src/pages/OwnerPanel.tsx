@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { Crown, Trash2, Plus, Loader2, LogOut, ArrowLeft, Shield, User, Settings, UserCog } from "lucide-react";
+import { Crown, Trash2, Plus, Loader2, LogOut, ArrowLeft, Shield, User, Settings, UserCog, Globe, Palette, BookOpen, Navigation } from "lucide-react";
 import { Link } from "wouter";
 import { useSiteSettings } from "@/lib/site-settings";
 
@@ -20,6 +20,24 @@ const tabVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] } },
   exit: { opacity: 0, y: -6, transition: { duration: 0.18 } },
 };
+
+function SectionCard({ title, description, icon: Icon, children }: {
+  title: string; description?: string; icon?: any; children: React.ReactNode;
+}) {
+  return (
+    <div className="glass-card rounded-2xl overflow-hidden">
+      <div className="px-6 py-4 border-b border-black/6"
+        style={{ background: "rgba(255,255,255,0.4)" }}>
+        <div className="flex items-center gap-2.5">
+          {Icon && <Icon className="w-4 h-4 text-primary" />}
+          <h3 className="font-semibold text-sm">{title}</h3>
+        </div>
+        {description && <p className="text-xs text-muted-foreground mt-0.5 ml-6">{description}</p>}
+      </div>
+      <div className="p-6">{children}</div>
+    </div>
+  );
+}
 
 export default function OwnerPanel() {
   const { user, logout } = useAuth();
@@ -41,7 +59,7 @@ export default function OwnerPanel() {
 
   const tabs = [
     { id: "team" as const, label: "Team", icon: Shield },
-    { id: "site" as const, label: "Site Settings", icon: Settings },
+    { id: "site" as const, label: "Website Editor", icon: Globe },
     { id: "account" as const, label: "My Account", icon: UserCog },
   ];
 
@@ -51,10 +69,10 @@ export default function OwnerPanel() {
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10"
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10"
       >
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center flex-shrink-0">
             <Crown className="w-5 h-5 text-primary" />
           </div>
           <div>
@@ -62,7 +80,7 @@ export default function OwnerPanel() {
             <p className="text-sm text-muted-foreground">Full control over The Grapevine</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <Link href="/admin">
             <Button variant="outline" size="sm" className="glass-card">
               <ArrowLeft className="w-4 h-4 mr-2" /> Editor's Desk
@@ -74,38 +92,36 @@ export default function OwnerPanel() {
         </div>
       </motion.div>
 
-      {/* Tab bar */}
-      <div className="flex gap-1 p-1 mb-8 rounded-2xl w-fit"
-        style={{
-          background: "rgba(255,255,255,0.22)",
-          backdropFilter: "blur(40px) saturate(1.8)",
-          WebkitBackdropFilter: "blur(40px) saturate(1.8)",
-          border: "1px solid rgba(255,255,255,0.45)",
-          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.7)",
-        }}>
-        {tabs.map(tab => {
-          const Icon = tab.icon;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
-                activeTab === tab.id
-                  ? "bg-primary text-white shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              {tab.label}
-            </button>
-          );
-        })}
+      {/* Tab bar — scrollable on mobile */}
+      <div className="overflow-x-auto pb-1 mb-8">
+        <div className="flex gap-1 p-1 rounded-2xl w-fit min-w-max"
+          style={{
+            background: "rgba(255,255,255,0.22)",
+            backdropFilter: "blur(40px) saturate(1.8)",
+            WebkitBackdropFilter: "blur(40px) saturate(1.8)",
+            border: "1px solid rgba(255,255,255,0.45)",
+            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.7)",
+          }}>
+          {tabs.map(tab => {
+            const Icon = tab.icon;
+            return (
+              <button key={tab.id} onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 whitespace-nowrap ${
+                  activeTab === tab.id ? "bg-primary text-white shadow-sm" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <AnimatePresence mode="wait">
         <motion.div key={activeTab} variants={tabVariants} initial="hidden" animate="visible" exit="exit">
           {activeTab === "team" && <TeamTab />}
-          {activeTab === "site" && <SiteSettingsTab />}
+          {activeTab === "site" && <WebsiteEditorTab />}
           {activeTab === "account" && <AccountTab />}
         </motion.div>
       </AnimatePresence>
@@ -257,18 +273,23 @@ function TeamTab() {
   );
 }
 
-function SiteSettingsTab() {
+function WebsiteEditorTab() {
   const { settings, refresh } = useSiteSettings();
   const authFetch = useAuthFetch();
   const { toast } = useToast();
+  const [saving, setSaving] = useState(false);
+
   const [form, setForm] = useState({
     siteName: "",
     tagline: "",
     schoolName: "",
     aboutText: "",
-    accentColor: "",
+    accentColor: "#e11d48",
+    logoLetter: "G",
+    logoImageUrl: "",
+    latestSectionTitle: "Latest Stories",
+    heroTagline: "",
   });
-  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (settings) {
@@ -278,6 +299,10 @@ function SiteSettingsTab() {
         schoolName: settings.schoolName,
         aboutText: settings.aboutText,
         accentColor: settings.accentColor,
+        logoLetter: settings.logoLetter || "G",
+        logoImageUrl: settings.logoImageUrl || "",
+        latestSectionTitle: settings.latestSectionTitle || "Latest Stories",
+        heroTagline: settings.heroTagline || "",
       });
     }
   }, [settings]);
@@ -286,10 +311,11 @@ function SiteSettingsTab() {
     e.preventDefault();
     setSaving(true);
     try {
-      const res = await authFetch("/site-settings", { method: "PUT", body: JSON.stringify(form) });
+      const payload = { ...form, logoLetter: form.logoLetter.charAt(0).toUpperCase() || "G" };
+      const res = await authFetch("/site-settings", { method: "PUT", body: JSON.stringify(payload) });
       if (res.ok) {
         refresh();
-        toast({ title: "Site settings saved!", description: "Changes will reflect across the site." });
+        toast({ title: "Website updated!", description: "Changes are live across the site." });
       } else {
         toast({ title: "Could not save settings", variant: "destructive" });
       }
@@ -297,77 +323,125 @@ function SiteSettingsTab() {
     setSaving(false);
   };
 
+  const logoPreviewLetter = (form.logoLetter || "G").charAt(0).toUpperCase();
+
   return (
     <div className="max-w-2xl">
       <div className="mb-6">
-        <h2 className="text-xl font-semibold mb-1">Site Settings</h2>
-        <p className="text-sm text-muted-foreground">Control how The Grapevine looks and reads across the whole website</p>
+        <h2 className="text-xl font-semibold mb-1">Website Editor</h2>
+        <p className="text-sm text-muted-foreground">Control every aspect of how The Grapevine looks and reads</p>
       </div>
 
-      <div className="glass-card rounded-2xl p-6">
-        <form onSubmit={handleSave} className="space-y-5">
-          <div className="space-y-2">
-            <Label>Magazine Name</Label>
-            <Input value={form.siteName} onChange={e => setForm({ ...form, siteName: e.target.value })}
-              className="glass-input" placeholder="The Grapevine" />
-          </div>
-          <div className="space-y-2">
-            <Label>Tagline</Label>
-            <Input value={form.tagline} onChange={e => setForm({ ...form, tagline: e.target.value })}
-              className="glass-input" placeholder="The official school magazine" />
-          </div>
-          <div className="space-y-2">
-            <Label>School Name</Label>
-            <Input value={form.schoolName} onChange={e => setForm({ ...form, schoolName: e.target.value })}
-              className="glass-input" placeholder="Colchester Royal Grammar School" />
-          </div>
-          <div className="space-y-2">
-            <Label>About Text <span className="text-xs text-muted-foreground">(shown in footer)</span></Label>
-            <Textarea value={form.aboutText} onChange={e => setForm({ ...form, aboutText: e.target.value })}
-              className="glass-input resize-none" rows={3}
-              placeholder="Written, edited, and published by the students, for the students." />
-          </div>
-          <div className="space-y-2">
-            <Label>Accent Colour</Label>
-            <div className="flex gap-3 items-center">
-              <input type="color" value={form.accentColor}
-                onChange={e => setForm({ ...form, accentColor: e.target.value })}
-                className="w-12 h-10 rounded-lg border border-border/40 cursor-pointer p-0.5 bg-transparent" />
-              <Input value={form.accentColor} onChange={e => setForm({ ...form, accentColor: e.target.value })}
-                className="glass-input font-mono flex-1" placeholder="#e11d48" />
-              <div className="w-10 h-10 rounded-xl border border-border/30 flex-shrink-0"
-                style={{ backgroundColor: form.accentColor }} />
-            </div>
-            <p className="text-xs text-muted-foreground">Used for category pills and highlights</p>
-          </div>
+      <form onSubmit={handleSave} className="space-y-5">
 
-          <div className="flex justify-end pt-2">
-            <Button type="submit" disabled={saving} className="px-8">
-              {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-              Save Changes
-            </Button>
-          </div>
-        </form>
-      </div>
-
-      {/* Quick actions */}
-      <div className="mt-6 glass-card rounded-2xl p-5">
-        <h3 className="font-semibold mb-3 text-sm">Quick Links</h3>
-        <div className="grid grid-cols-2 gap-2">
-          {[
-            { label: "Write an article", href: "/admin" },
-            { label: "Manage issues", href: "/admin" },
-            { label: "View the site", href: "/" },
-            { label: "Search articles", href: "/search" },
-          ].map(link => (
-            <Link key={link.href + link.label} href={link.href}>
-              <div className="text-sm text-muted-foreground hover:text-primary transition-colors py-2 px-3 rounded-xl hover:bg-primary/5 cursor-pointer">
-                {link.label} →
+        {/* Brand & Logo */}
+        <SectionCard title="Brand & Logo" description="Your magazine's visual identity" icon={Palette}>
+          <div className="space-y-5">
+            {/* Logo Preview */}
+            <div className="flex items-center gap-4 p-4 rounded-xl"
+              style={{ background: "rgba(0,0,0,0.03)", border: "1px solid rgba(0,0,0,0.06)" }}>
+              <div className="w-12 h-12 rounded-[14px] text-white flex items-center justify-center font-black text-xl shadow-md overflow-hidden flex-shrink-0"
+                style={{ backgroundColor: form.accentColor }}>
+                {form.logoImageUrl ? (
+                  <img src={form.logoImageUrl} alt="logo preview" className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+                ) : logoPreviewLetter}
               </div>
-            </Link>
-          ))}
+              <div>
+                <p className="font-bold text-lg leading-tight">{form.siteName || "The Grapevine"}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Live preview of your navbar logo</p>
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Magazine Name</Label>
+                <Input value={form.siteName} onChange={e => setForm({ ...form, siteName: e.target.value })}
+                  className="glass-input" placeholder="The Grapevine" />
+              </div>
+              <div className="space-y-2">
+                <Label>Logo Letter <span className="text-xs text-muted-foreground">(shown in badge)</span></Label>
+                <Input value={form.logoLetter} maxLength={2}
+                  onChange={e => setForm({ ...form, logoLetter: e.target.value.toUpperCase() })}
+                  className="glass-input font-bold text-center text-lg tracking-widest" placeholder="G" />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Logo Image URL <span className="text-xs text-muted-foreground">(optional — overrides letter)</span></Label>
+              <Input value={form.logoImageUrl}
+                onChange={e => setForm({ ...form, logoImageUrl: e.target.value })}
+                className="glass-input" placeholder="https://example.com/logo.png" />
+              <p className="text-xs text-muted-foreground">Paste a direct image URL (e.g. a school crest). Leave blank to use the letter badge above.</p>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Accent Colour <span className="text-xs text-muted-foreground">(buttons, pills, highlights)</span></Label>
+              <div className="flex gap-3 items-center">
+                <input type="color" value={form.accentColor}
+                  onChange={e => setForm({ ...form, accentColor: e.target.value })}
+                  className="w-12 h-10 rounded-lg border border-border/40 cursor-pointer p-0.5 bg-transparent flex-shrink-0" />
+                <Input value={form.accentColor}
+                  onChange={e => setForm({ ...form, accentColor: e.target.value })}
+                  className="glass-input font-mono flex-1" placeholder="#e11d48" />
+                <div className="w-10 h-10 rounded-xl border border-border/30 flex-shrink-0 shadow-sm"
+                  style={{ backgroundColor: form.accentColor }} />
+              </div>
+            </div>
+          </div>
+        </SectionCard>
+
+        {/* School Identity */}
+        <SectionCard title="School Identity" description="Text shown in the footer and about sections" icon={BookOpen}>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Tagline</Label>
+              <Input value={form.tagline}
+                onChange={e => setForm({ ...form, tagline: e.target.value })}
+                className="glass-input" placeholder="The official school magazine" />
+            </div>
+            <div className="space-y-2">
+              <Label>School Name</Label>
+              <Input value={form.schoolName}
+                onChange={e => setForm({ ...form, schoolName: e.target.value })}
+                className="glass-input" placeholder="Colchester Royal Grammar School" />
+            </div>
+            <div className="space-y-2">
+              <Label>About Text <span className="text-xs text-muted-foreground">(footer)</span></Label>
+              <Textarea value={form.aboutText}
+                onChange={e => setForm({ ...form, aboutText: e.target.value })}
+                className="glass-input resize-none" rows={3}
+                placeholder="Written, edited, and published by the students, for the students." />
+            </div>
+          </div>
+        </SectionCard>
+
+        {/* Homepage */}
+        <SectionCard title="Homepage" description="Customise text shown on the homepage" icon={Navigation}>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Latest Articles Section Title</Label>
+              <Input value={form.latestSectionTitle}
+                onChange={e => setForm({ ...form, latestSectionTitle: e.target.value })}
+                className="glass-input" placeholder="Latest Stories" />
+              <p className="text-xs text-muted-foreground">Shown above the article grid on the homepage</p>
+            </div>
+            <div className="space-y-2">
+              <Label>Hero Tagline <span className="text-xs text-muted-foreground">(optional)</span></Label>
+              <Input value={form.heroTagline}
+                onChange={e => setForm({ ...form, heroTagline: e.target.value })}
+                className="glass-input" placeholder="e.g. Read the latest from CRGS students" />
+              <p className="text-xs text-muted-foreground">A short strip shown above the featured article if set</p>
+            </div>
+          </div>
+        </SectionCard>
+
+        <div className="flex justify-end pt-2">
+          <Button type="submit" disabled={saving} size="lg" className="px-10 shadow-lg">
+            {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+            Save All Changes
+          </Button>
         </div>
-      </div>
+      </form>
     </div>
   );
 }
@@ -386,12 +460,10 @@ function AccountTab() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (form.newPassword && form.newPassword !== form.confirmPassword) {
-      toast({ title: "Passwords don't match", variant: "destructive" });
-      return;
+      toast({ title: "Passwords don't match", variant: "destructive" }); return;
     }
     if (form.newPassword && form.newPassword.length < 6) {
-      toast({ title: "New password must be at least 6 characters", variant: "destructive" });
-      return;
+      toast({ title: "New password must be at least 6 characters", variant: "destructive" }); return;
     }
     setSaving(true);
     try {

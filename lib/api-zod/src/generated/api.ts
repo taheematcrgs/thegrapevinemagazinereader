@@ -310,6 +310,14 @@ export const CreateCategoryBody = zod.object({
 
 
 /**
+ * @summary Delete category (admin only — must have no articles)
+ */
+export const DeleteCategoryParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
  * @summary Get site settings
  */
 export const GetSiteSettingsResponse = zod.object({
@@ -319,7 +327,11 @@ export const GetSiteSettingsResponse = zod.object({
   "schoolName": zod.string(),
   "accentColor": zod.string(),
   "aboutText": zod.string(),
-  "navItems": zod.string()
+  "navItems": zod.string(),
+  "logoLetter": zod.string(),
+  "logoImageUrl": zod.string().nullish(),
+  "latestSectionTitle": zod.string(),
+  "heroTagline": zod.string()
 })
 
 
@@ -332,7 +344,11 @@ export const UpdateSiteSettingsBody = zod.object({
   "schoolName": zod.string().optional(),
   "accentColor": zod.string().optional(),
   "aboutText": zod.string().optional(),
-  "navItems": zod.string().optional()
+  "navItems": zod.string().optional(),
+  "logoLetter": zod.string().optional(),
+  "logoImageUrl": zod.string().optional(),
+  "latestSectionTitle": zod.string().optional(),
+  "heroTagline": zod.string().optional()
 })
 
 export const UpdateSiteSettingsResponse = zod.object({
@@ -342,7 +358,11 @@ export const UpdateSiteSettingsResponse = zod.object({
   "schoolName": zod.string(),
   "accentColor": zod.string(),
   "aboutText": zod.string(),
-  "navItems": zod.string()
+  "navItems": zod.string(),
+  "logoLetter": zod.string(),
+  "logoImageUrl": zod.string().nullish(),
+  "latestSectionTitle": zod.string(),
+  "heroTagline": zod.string()
 })
 
 

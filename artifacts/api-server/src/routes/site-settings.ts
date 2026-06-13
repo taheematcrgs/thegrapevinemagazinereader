@@ -38,14 +38,22 @@ router.put("/site-settings", async (req, res) => {
     if (!user || user.role !== "owner") { res.status(403).json({ error: "Owner access required" }); return; }
 
     await ensureSettingsRow();
-    const { siteName, tagline, schoolName, accentColor, aboutText, navItems } = req.body as Record<string, string>;
-    const updates: Record<string, string> = {};
+    const {
+      siteName, tagline, schoolName, accentColor, aboutText, navItems,
+      logoLetter, logoImageUrl, latestSectionTitle, heroTagline,
+    } = req.body as Record<string, string>;
+
+    const updates: Record<string, string | null> = {};
     if (siteName !== undefined) updates.siteName = siteName;
     if (tagline !== undefined) updates.tagline = tagline;
     if (schoolName !== undefined) updates.schoolName = schoolName;
     if (accentColor !== undefined) updates.accentColor = accentColor;
     if (aboutText !== undefined) updates.aboutText = aboutText;
     if (navItems !== undefined) updates.navItems = navItems;
+    if (logoLetter !== undefined) updates.logoLetter = logoLetter;
+    if (logoImageUrl !== undefined) updates.logoImageUrl = logoImageUrl || null;
+    if (latestSectionTitle !== undefined) updates.latestSectionTitle = latestSectionTitle;
+    if (heroTagline !== undefined) updates.heroTagline = heroTagline;
 
     const [updated] = await db.update(siteSettingsTable).set(updates).returning();
     res.json(updated);

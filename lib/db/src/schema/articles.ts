@@ -39,6 +39,10 @@ export const siteSettingsTable = pgTable("site_settings", {
   accentColor: text("accent_color").notNull().default("#e11d48"),
   aboutText: text("about_text").notNull().default("Written, edited, and published by the students, for the students."),
   navItems: text("nav_items").notNull().default("[]"),
+  logoLetter: text("logo_letter").notNull().default("G"),
+  logoImageUrl: text("logo_image_url"),
+  latestSectionTitle: text("latest_section_title").notNull().default("Latest Stories"),
+  heroTagline: text("hero_tagline").notNull().default(""),
 });
 
 export const insertCategorySchema = createInsertSchema(categoriesTable).omit({ id: true });

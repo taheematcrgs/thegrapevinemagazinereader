@@ -14,4 +14,9 @@ export interface SiteSettings {
   accentColor: string;
   aboutText: string;
   navItems: string;
+  logoLetter: string;
+  /** @nullable */
+  logoImageUrl?: string | null;
+  latestSectionTitle: string;
+  heroTagline: string;
 }
