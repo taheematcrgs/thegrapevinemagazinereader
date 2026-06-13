@@ -21,8 +21,8 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 const queryClient = new QueryClient();
 
 const pageVariants = {
-  initial: { opacity: 0, y: 16 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] } },
+  initial: { opacity: 0, y: 14 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.38, ease: [0.16, 1, 0.3, 1] } },
   exit: { opacity: 0, y: -8, transition: { duration: 0.2 } },
 };
 
@@ -34,55 +34,69 @@ function AnimatedPage({ children }: { children: React.ReactNode }) {
   );
 }
 
+function LiquidBackground() {
+  return (
+    <div className="liquid-bg" aria-hidden="true">
+      <div className="liquid-orb liquid-orb-1" />
+      <div className="liquid-orb liquid-orb-2" />
+      <div className="liquid-orb liquid-orb-3" />
+      <div className="liquid-orb liquid-orb-4" />
+    </div>
+  );
+}
+
 function Router() {
   const [location] = useLocation();
   const isFullPage = location === "/login";
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {!isFullPage && <Navbar />}
-      <main className="flex-grow">
-        <AnimatePresence mode="wait">
-          <Switch key={location}>
-            <Route path="/">
-              <AnimatedPage><Home /></AnimatedPage>
-            </Route>
-            <Route path="/articles/:id">
-              <AnimatedPage><Article /></AnimatedPage>
-            </Route>
-            <Route path="/categories">
-              <AnimatedPage><Categories /></AnimatedPage>
-            </Route>
-            <Route path="/categories/:slug">
-              <AnimatedPage><CategoryListing /></AnimatedPage>
-            </Route>
-            <Route path="/search">
-              <AnimatedPage><Search /></AnimatedPage>
-            </Route>
-            <Route path="/login">
-              <AnimatedPage><Login /></AnimatedPage>
-            </Route>
-            <Route path="/admin">
-              <AnimatedPage>
-                <ProtectedRoute requireRole="admin">
-                  <Admin />
-                </ProtectedRoute>
-              </AnimatedPage>
-            </Route>
-            <Route path="/owner">
-              <AnimatedPage>
-                <ProtectedRoute requireRole="owner">
-                  <OwnerPanel />
-                </ProtectedRoute>
-              </AnimatedPage>
-            </Route>
-            <Route>
-              <AnimatedPage><NotFound /></AnimatedPage>
-            </Route>
-          </Switch>
-        </AnimatePresence>
-      </main>
-      {!isFullPage && <Footer />}
+    <div className="min-h-screen flex flex-col relative">
+      <LiquidBackground />
+      <div className="relative z-10 flex flex-col min-h-screen">
+        {!isFullPage && <Navbar />}
+        <main className="flex-grow">
+          <AnimatePresence mode="wait">
+            <Switch key={location}>
+              <Route path="/">
+                <AnimatedPage><Home /></AnimatedPage>
+              </Route>
+              <Route path="/articles/:id">
+                <AnimatedPage><Article /></AnimatedPage>
+              </Route>
+              <Route path="/categories">
+                <AnimatedPage><Categories /></AnimatedPage>
+              </Route>
+              <Route path="/categories/:slug">
+                <AnimatedPage><CategoryListing /></AnimatedPage>
+              </Route>
+              <Route path="/search">
+                <AnimatedPage><Search /></AnimatedPage>
+              </Route>
+              <Route path="/login">
+                <AnimatedPage><Login /></AnimatedPage>
+              </Route>
+              <Route path="/admin">
+                <AnimatedPage>
+                  <ProtectedRoute requireRole="admin">
+                    <Admin />
+                  </ProtectedRoute>
+                </AnimatedPage>
+              </Route>
+              <Route path="/owner">
+                <AnimatedPage>
+                  <ProtectedRoute requireRole="owner">
+                    <OwnerPanel />
+                  </ProtectedRoute>
+                </AnimatedPage>
+              </Route>
+              <Route>
+                <AnimatedPage><NotFound /></AnimatedPage>
+              </Route>
+            </Switch>
+          </AnimatePresence>
+        </main>
+        {!isFullPage && <Footer />}
+      </div>
     </div>
   );
 }
