@@ -14,9 +14,18 @@ export interface LoginInput {
   password: string;
 }
 
+export interface UpdateMeInput {
+  name?: string;
+  email?: string;
+  currentPassword?: string;
+  newPassword?: string;
+}
+
 export interface AuthUser {
   id: number;
   email: string;
+  /** @nullable */
+  name?: string | null;
   role: string;
 }
 
@@ -39,6 +48,8 @@ export interface Article {
   author: string;
   categoryId: number;
   categoryName: string;
+  /** @nullable */
+  categoryColor?: string | null;
   publishedAt: string;
   featured: boolean;
   /** @nullable */
@@ -84,6 +95,40 @@ export interface CategoryInput {
   /** @minLength 1 */
   slug: string;
   color: string;
+}
+
+export interface Comment {
+  id: number;
+  articleId: number;
+  authorName: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface CommentInput {
+  /** @minLength 1 */
+  authorName: string;
+  /** @minLength 1 */
+  content: string;
+}
+
+export interface SiteSettings {
+  id: number;
+  siteName: string;
+  tagline: string;
+  schoolName: string;
+  accentColor: string;
+  aboutText: string;
+  navItems: string;
+}
+
+export interface SiteSettingsInput {
+  siteName?: string;
+  tagline?: string;
+  schoolName?: string;
+  accentColor?: string;
+  aboutText?: string;
+  navItems?: string;
 }
 
 export type ListArticlesParams = {

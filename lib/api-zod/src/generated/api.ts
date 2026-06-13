@@ -28,6 +28,7 @@ export const LoginResponse = zod.object({
   "user": zod.object({
   "id": zod.number(),
   "email": zod.string(),
+  "name": zod.string().nullish(),
   "role": zod.string()
 }),
   "token": zod.string()
@@ -40,6 +41,25 @@ export const LoginResponse = zod.object({
 export const GetMeResponse = zod.object({
   "id": zod.number(),
   "email": zod.string(),
+  "name": zod.string().nullish(),
+  "role": zod.string()
+})
+
+
+/**
+ * @summary Update own profile (name, email, password)
+ */
+export const UpdateMeBody = zod.object({
+  "name": zod.string().optional(),
+  "email": zod.string().optional(),
+  "currentPassword": zod.string().optional(),
+  "newPassword": zod.string().optional()
+})
+
+export const UpdateMeResponse = zod.object({
+  "id": zod.number(),
+  "email": zod.string(),
+  "name": zod.string().nullish(),
   "role": zod.string()
 })
 
@@ -50,6 +70,7 @@ export const GetMeResponse = zod.object({
 export const ListUsersResponseItem = zod.object({
   "id": zod.number(),
   "email": zod.string(),
+  "name": zod.string().nullish(),
   "role": zod.string()
 })
 export const ListUsersResponse = zod.array(ListUsersResponseItem)
@@ -91,6 +112,7 @@ export const ListArticlesResponseItem = zod.object({
   "author": zod.string(),
   "categoryId": zod.number(),
   "categoryName": zod.string(),
+  "categoryColor": zod.string().nullish(),
   "publishedAt": zod.string(),
   "featured": zod.boolean(),
   "coverImage": zod.string().nullable(),
@@ -130,6 +152,7 @@ export const GetFeaturedArticlesResponseItem = zod.object({
   "author": zod.string(),
   "categoryId": zod.number(),
   "categoryName": zod.string(),
+  "categoryColor": zod.string().nullish(),
   "publishedAt": zod.string(),
   "featured": zod.boolean(),
   "coverImage": zod.string().nullable(),
@@ -153,6 +176,7 @@ export const GetLatestArticlesResponseItem = zod.object({
   "author": zod.string(),
   "categoryId": zod.number(),
   "categoryName": zod.string(),
+  "categoryColor": zod.string().nullish(),
   "publishedAt": zod.string(),
   "featured": zod.boolean(),
   "coverImage": zod.string().nullable(),
@@ -176,6 +200,7 @@ export const GetArticleResponse = zod.object({
   "author": zod.string(),
   "categoryId": zod.number(),
   "categoryName": zod.string(),
+  "categoryColor": zod.string().nullish(),
   "publishedAt": zod.string(),
   "featured": zod.boolean(),
   "coverImage": zod.string().nullable(),
@@ -208,6 +233,7 @@ export const UpdateArticleResponse = zod.object({
   "author": zod.string(),
   "categoryId": zod.number(),
   "categoryName": zod.string(),
+  "categoryColor": zod.string().nullish(),
   "publishedAt": zod.string(),
   "featured": zod.boolean(),
   "coverImage": zod.string().nullable(),
@@ -220,6 +246,40 @@ export const UpdateArticleResponse = zod.object({
  */
 export const DeleteArticleParams = zod.object({
   "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary List comments for an article
+ */
+export const ListCommentsParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListCommentsResponseItem = zod.object({
+  "id": zod.number(),
+  "articleId": zod.number(),
+  "authorName": zod.string(),
+  "content": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListCommentsResponse = zod.array(ListCommentsResponseItem)
+
+
+/**
+ * @summary Post a comment on an article
+ */
+export const CreateCommentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+
+export const CreateCommentBody = zod.object({
+  "authorName": zod.string().min(1),
+  "content": zod.string().min(1)
 })
 
 
@@ -246,6 +306,43 @@ export const CreateCategoryBody = zod.object({
   "name": zod.string().min(1),
   "slug": zod.string().min(1),
   "color": zod.string()
+})
+
+
+/**
+ * @summary Get site settings
+ */
+export const GetSiteSettingsResponse = zod.object({
+  "id": zod.number(),
+  "siteName": zod.string(),
+  "tagline": zod.string(),
+  "schoolName": zod.string(),
+  "accentColor": zod.string(),
+  "aboutText": zod.string(),
+  "navItems": zod.string()
+})
+
+
+/**
+ * @summary Update site settings (owner only)
+ */
+export const UpdateSiteSettingsBody = zod.object({
+  "siteName": zod.string().optional(),
+  "tagline": zod.string().optional(),
+  "schoolName": zod.string().optional(),
+  "accentColor": zod.string().optional(),
+  "aboutText": zod.string().optional(),
+  "navItems": zod.string().optional()
+})
+
+export const UpdateSiteSettingsResponse = zod.object({
+  "id": zod.number(),
+  "siteName": zod.string(),
+  "tagline": zod.string(),
+  "schoolName": zod.string(),
+  "accentColor": zod.string(),
+  "aboutText": zod.string(),
+  "navItems": zod.string()
 })
 
 

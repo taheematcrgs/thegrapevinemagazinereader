@@ -9,5 +9,7 @@
 export interface AuthUser {
   id: number;
   email: string;
+  /** @nullable */
+  name?: string | null;
   role: string;
 }

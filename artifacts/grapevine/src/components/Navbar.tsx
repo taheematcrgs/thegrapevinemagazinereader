@@ -49,7 +49,7 @@ export function Navbar() {
             >
               G
             </motion.div>
-            <span className="font-serif hidden sm:block">The Grapevine</span>
+            <span className="font-bold hidden sm:block">The Grapevine</span>
           </Link>
 
           {/* Desktop Nav */}
@@ -174,7 +174,7 @@ export function Navbar() {
                   WebkitBackdropFilter: "blur(64px) saturate(2.2)",
                 }}
               >
-                <div className="font-serif font-bold text-2xl text-primary mb-8 mt-4">The Grapevine</div>
+                <div className="font-bold text-2xl text-primary mb-8 mt-4">The Grapevine</div>
                 <nav className="flex flex-col gap-1">
                   {navItems.map(item => (
                     <Link key={item.href} href={item.href}>

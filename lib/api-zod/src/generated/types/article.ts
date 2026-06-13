@@ -14,6 +14,8 @@ export interface Article {
   author: string;
   categoryId: number;
   categoryName: string;
+  /** @nullable */
+  categoryColor?: string | null;
   publishedAt: string;
   featured: boolean;
   /** @nullable */

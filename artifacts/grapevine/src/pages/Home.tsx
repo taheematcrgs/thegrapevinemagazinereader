@@ -113,7 +113,7 @@ export default function Home() {
                   <span className="inline-block text-xs font-bold uppercase tracking-widest text-primary bg-primary/20 border border-primary/35 px-3 py-1 rounded-full mb-3">
                     Featured
                   </span>
-                  <h1 className="text-2xl md:text-4xl font-bold font-serif text-white leading-tight mb-2.5">
+                  <h1 className="text-2xl md:text-4xl font-bold text-white leading-tight mb-2.5">
                     {heroArticle.title}
                   </h1>
                   <p className="text-white/75 text-sm md:text-base line-clamp-2 mb-4 leading-relaxed">
@@ -139,7 +139,7 @@ export default function Home() {
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.12, duration: 0.4 }}
           className="flex items-center gap-4 mb-8">
-          <h2 className="text-2xl font-bold font-serif whitespace-nowrap">Latest Stories</h2>
+          <h2 className="text-2xl font-bold whitespace-nowrap">Latest Stories</h2>
           <div className="flex-grow h-px bg-black/10" />
         </motion.div>
 
@@ -229,7 +229,7 @@ export function ArticleCard({ article }: { article: any }) {
 
         {/* Text content */}
         <div className="relative z-10 p-5 flex flex-col gap-2">
-          <h3 className="text-base font-bold font-serif leading-snug group-hover:text-primary transition-colors duration-200 line-clamp-2">
+          <h3 className="text-base font-bold leading-snug group-hover:text-primary transition-colors duration-200 line-clamp-2">
             {article.title}
           </h3>
           <p className="text-muted-foreground text-sm line-clamp-2 leading-relaxed">

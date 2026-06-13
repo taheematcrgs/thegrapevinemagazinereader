@@ -1,2 +1,3 @@
 - [Grapevine auth setup](grapevine-auth.md) — session token auth, owner hardcoded, bcryptjs installed in api-server
 - [Grapevine API server zod](grapevine-zod.md) — api-server cannot import zod directly; use @workspace/api-zod generated schemas only
+- [Grapevine project conventions](grapevine-conventions.md) — school name, font rules, liquid glass body-transparent approach, session auth quirk, codegen required after spec changes.

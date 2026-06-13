@@ -1,6 +1,7 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 import { ensureOwner } from "./routes/auth";
+import { initSiteSettings } from "./routes/site-settings";
 
 const rawPort = process.env["PORT"];
 
@@ -23,6 +24,8 @@ app.listen(port, async (err) => {
   try {
     await ensureOwner();
     logger.info("Owner account ensured");
+    await initSiteSettings();
+    logger.info("Site settings initialized");
   } catch (e) {
     logger.error({ e }, "Failed to ensure owner account");
   }

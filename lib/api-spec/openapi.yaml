@@ -18,6 +18,8 @@ tags:
     description: Authentication
   - name: users
     description: User management (owner only)
+  - name: site
+    description: Site settings
 paths:
   /healthz:
     get:
@@ -61,6 +63,25 @@ paths:
       responses:
         "200":
           description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Not authenticated
+    patch:
+      operationId: updateMe
+      tags: [auth]
+      summary: Update own profile (name, email, password)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMeInput"
+      responses:
+        "200":
+          description: Updated user
           content:
             application/json:
               schema:
@@ -270,6 +291,50 @@ paths:
         "204":
           description: Deleted
 
+  /articles/{id}/comments:
+    get:
+      operationId: listComments
+      tags: [articles]
+      summary: List comments for an article
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Comments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Comment"
+    post:
+      operationId: createComment
+      tags: [articles]
+      summary: Post a comment on an article
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comment"
+
   /categories:
     get:
       operationId: listCategories
@@ -302,6 +367,36 @@ paths:
               schema:
                 $ref: "#/components/schemas/Category"
 
+  /site-settings:
+    get:
+      operationId: getSiteSettings
+      tags: [site]
+      summary: Get site settings
+      responses:
+        "200":
+          description: Site settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteSettings"
+    put:
+      operationId: updateSiteSettings
+      tags: [site]
+      summary: Update site settings (owner only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SiteSettingsInput"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteSettings"
+
 components:
   schemas:
     HealthStatus:
@@ -321,6 +416,18 @@ components:
         password:
           type: string
 
+    UpdateMeInput:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+
     AuthUser:
       type: object
       required: [id, email, role]
@@ -329,6 +436,8 @@ components:
           type: integer
         email:
           type: string
+        name:
+          type: ["string", "null"]
         role:
           type: string
 
@@ -370,6 +479,8 @@ components:
           type: integer
         categoryName:
           type: string
+        categoryColor:
+          type: ["string", "null"]
         publishedAt:
           type: string
         featured:
@@ -444,4 +555,65 @@ components:
           type: string
           minLength: 1
         color:
+          type: string
+
+    Comment:
+      type: object
+      required: [id, articleId, authorName, content, createdAt]
+      properties:
+        id:
+          type: integer
+        articleId:
+          type: integer
+        authorName:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+
+    CommentInput:
+      type: object
+      required: [authorName, content]
+      properties:
+        authorName:
+          type: string
+          minLength: 1
+        content:
+          type: string
+          minLength: 1
+
+    SiteSettings:
+      type: object
+      required: [id, siteName, tagline, schoolName, accentColor, aboutText, navItems]
+      properties:
+        id:
+          type: integer
+        siteName:
+          type: string
+        tagline:
+          type: string
+        schoolName:
+          type: string
+        accentColor:
+          type: string
+        aboutText:
+          type: string
+        navItems:
+          type: string
+
+    SiteSettingsInput:
+      type: object
+      properties:
+        siteName:
+          type: string
+        tagline:
+          type: string
+        schoolName:
+          type: string
+        accentColor:
+          type: string
+        aboutText:
+          type: string
+        navItems:
           type: string

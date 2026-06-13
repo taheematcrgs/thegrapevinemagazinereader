@@ -49,7 +49,7 @@ router.post("/auth/login", async (req, res) => {
     }
     const token = generateToken();
     sessions.set(token, user.id);
-    res.json({ token, user: { id: user.id, email: user.email, role: user.role } });
+    res.json({ token, user: { id: user.id, email: user.email, name: user.name ?? null, role: user.role } });
   } catch (err) {
     req.log.error(err);
     res.status(400).json({ error: "Invalid request" });
@@ -63,10 +63,58 @@ router.get("/auth/me", async (req, res) => {
     if (!userId) { res.status(401).json({ error: "Not authenticated" }); return; }
     const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
     if (!user) { res.status(401).json({ error: "Not authenticated" }); return; }
-    res.json({ id: user.id, email: user.email, role: user.role });
+    res.json({ id: user.id, email: user.email, name: user.name ?? null, role: user.role });
   } catch (err) {
     req.log.error(err);
     res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.patch("/auth/me", async (req, res) => {
+  try {
+    const token = req.headers.authorization?.replace("Bearer ", "");
+    const userId = getSessionUser(token);
+    if (!userId) { res.status(401).json({ error: "Not authenticated" }); return; }
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
+    if (!user) { res.status(401).json({ error: "Not authenticated" }); return; }
+
+    const { name, email, currentPassword, newPassword } = req.body as {
+      name?: string;
+      email?: string;
+      currentPassword?: string;
+      newPassword?: string;
+    };
+
+    const updates: Record<string, unknown> = {};
+
+    if (name !== undefined) updates.name = name.trim() || null;
+    if (email !== undefined && email !== user.email) {
+      updates.email = email.toLowerCase().trim();
+    }
+
+    if (newPassword) {
+      if (!currentPassword) {
+        res.status(400).json({ error: "Current password required to set a new password" });
+        return;
+      }
+      const valid = await bcrypt.compare(currentPassword, user.passwordHash);
+      if (!valid) {
+        res.status(400).json({ error: "Current password is incorrect" });
+        return;
+      }
+      updates.passwordHash = await bcrypt.hash(newPassword, 10);
+    }
+
+    if (Object.keys(updates).length === 0) {
+      res.json({ id: user.id, email: user.email, name: user.name ?? null, role: user.role });
+      return;
+    }
+
+    const [updated] = await db.update(usersTable).set(updates).where(eq(usersTable.id, userId)).returning();
+    res.json({ id: updated.id, email: updated.email, name: updated.name ?? null, role: updated.role });
+  } catch (err) {
+    req.log.error(err);
+    res.status(400).json({ error: "Could not update account" });
   }
 });
 

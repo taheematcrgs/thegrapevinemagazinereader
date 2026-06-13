@@ -1,17 +1,17 @@
-import { useState } from "react";
-import { useAuth } from "@/lib/auth";
+import { useState, useEffect } from "react";
+import { useAuth, useAuthFetch } from "@/lib/auth";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { useListArticles, useListCategories, useCreateArticle, useUpdateArticle, useDeleteArticle, useCreateCategory, getListArticlesQueryKey, getListCategoriesQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Loader2, Plus, Edit2, Trash2, LogOut, ArrowLeft, Crown } from "lucide-react";
+import { Loader2, Plus, Edit2, Trash2, LogOut, ArrowLeft, Crown, UserCog } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { RichEditor } from "@/components/RichEditor";
 import { Link } from "wouter";
@@ -25,16 +25,18 @@ const tabVariants = {
 export default function Admin() {
   const { user, logout } = useAuth();
   const [, setLocation] = useLocation();
-  const [activeTab, setActiveTab] = useState<"articles" | "categories">("articles");
+  const [activeTab, setActiveTab] = useState<"articles" | "categories" | "account">("articles");
 
-  const handleLogout = async () => {
-    await logout();
-    setLocation("/");
-  };
+  const handleLogout = async () => { await logout(); setLocation("/"); };
+
+  const tabs = [
+    { id: "articles" as const, label: "Articles" },
+    { id: "categories" as const, label: "Issues" },
+    { id: "account" as const, label: "My Account" },
+  ];
 
   return (
     <div className="container mx-auto px-4 py-10 max-w-6xl">
-      {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -42,47 +44,134 @@ export default function Admin() {
         className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10"
       >
         <div>
-          <h1 className="text-4xl font-bold tracking-tight mb-1">Editor's Desk</h1>
-          <p className="text-muted-foreground">Signed in as <span className="text-foreground font-medium">{user?.email}</span></p>
+          <h1 className="text-3xl font-bold tracking-tight mb-1">Editor's Desk</h1>
+          <p className="text-sm text-muted-foreground">Signed in as <span className="text-foreground font-medium">{user?.email}</span></p>
         </div>
         <div className="flex items-center gap-2">
           {user?.role === "owner" && (
             <Link href="/owner">
-              <Button variant="outline" className="glass-card border-primary/20">
-                <Crown className="w-4 h-4 mr-2 text-primary" />
-                Owner Panel
+              <Button variant="outline" size="sm" className="glass-card border-primary/20">
+                <Crown className="w-4 h-4 mr-2 text-primary" /> Owner Panel
               </Button>
             </Link>
           )}
-          <Button variant="outline" onClick={handleLogout}>
-            <LogOut className="w-4 h-4 mr-2" />
-            Sign out
+          <Button variant="outline" size="sm" onClick={handleLogout}>
+            <LogOut className="w-4 h-4 mr-2" /> Sign out
           </Button>
         </div>
       </motion.div>
 
       {/* Tabs */}
-      <div className="flex gap-2 mb-8 p-1 glass-card rounded-xl w-fit">
-        {(["articles", "categories"] as const).map(tab => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`px-5 py-2 rounded-lg text-sm font-medium transition-all duration-200 capitalize ${
-              activeTab === tab
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
+      <div className="flex gap-1 p-1 mb-8 rounded-2xl w-fit"
+        style={{
+          background: "rgba(255,255,255,0.22)",
+          backdropFilter: "blur(40px) saturate(1.8)",
+          WebkitBackdropFilter: "blur(40px) saturate(1.8)",
+          border: "1px solid rgba(255,255,255,0.45)",
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.7)",
+        }}>
+        {tabs.map(tab => (
+          <button key={tab.id} onClick={() => setActiveTab(tab.id)}
+            className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
+              activeTab === tab.id ? "bg-primary text-white shadow-sm" : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            {tab === "categories" ? "Issues" : "Articles"}
+            {tab.label}
           </button>
         ))}
       </div>
 
       <AnimatePresence mode="wait">
         <motion.div key={activeTab} variants={tabVariants} initial="hidden" animate="visible" exit="exit">
-          {activeTab === "articles" ? <AdminArticles /> : <AdminCategories />}
+          {activeTab === "articles" && <AdminArticles />}
+          {activeTab === "categories" && <AdminCategories />}
+          {activeTab === "account" && <AdminAccountSettings />}
         </motion.div>
       </AnimatePresence>
+    </div>
+  );
+}
+
+function AdminAccountSettings() {
+  const { user } = useAuth();
+  const authFetch = useAuthFetch();
+  const { toast } = useToast();
+  const [form, setForm] = useState({ name: "", email: "", currentPassword: "", newPassword: "", confirmPassword: "" });
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (user) setForm(f => ({ ...f, name: (user as any).name || "", email: user.email }));
+  }, [user]);
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (form.newPassword && form.newPassword !== form.confirmPassword) {
+      toast({ title: "Passwords don't match", variant: "destructive" }); return;
+    }
+    if (form.newPassword && form.newPassword.length < 6) {
+      toast({ title: "New password must be at least 6 characters", variant: "destructive" }); return;
+    }
+    setSaving(true);
+    try {
+      const payload: Record<string, string> = {};
+      if (form.name !== ((user as any).name || "")) payload.name = form.name;
+      if (form.email !== user?.email) payload.email = form.email;
+      if (form.newPassword) { payload.currentPassword = form.currentPassword; payload.newPassword = form.newPassword; }
+      const res = await authFetch("/auth/me", { method: "PATCH", body: JSON.stringify(payload) });
+      if (res.ok) {
+        toast({ title: "Account updated!" });
+        setForm(f => ({ ...f, currentPassword: "", newPassword: "", confirmPassword: "" }));
+      } else {
+        const err = await res.json().catch(() => ({}));
+        toast({ title: "Error", description: err.error || "Could not update", variant: "destructive" });
+      }
+    } catch { toast({ title: "Network error", variant: "destructive" }); }
+    setSaving(false);
+  };
+
+  return (
+    <div className="max-w-lg">
+      <h2 className="text-xl font-semibold mb-5">My Account</h2>
+      <div className="glass-card rounded-2xl p-6">
+        <div className="flex items-center gap-4 mb-6 pb-5 border-b border-black/8">
+          <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary text-2xl font-bold">
+            {(((user as any).name || user?.email || "?").charAt(0).toUpperCase())}
+          </div>
+          <div>
+            <p className="font-semibold">{(user as any).name || user?.email}</p>
+            <p className="text-sm text-muted-foreground capitalize">{user?.role}</p>
+          </div>
+        </div>
+        <form onSubmit={handleSave} className="space-y-4">
+          <div className="space-y-2">
+            <Label>Display Name</Label>
+            <Input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}
+              className="glass-input" placeholder="Your full name" />
+          </div>
+          <div className="space-y-2">
+            <Label>Email</Label>
+            <Input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}
+              className="glass-input" />
+          </div>
+          <div className="pt-2 border-t border-black/8">
+            <p className="text-sm font-medium mb-3">Change Password</p>
+            <div className="space-y-3">
+              <Input type="password" placeholder="Current password" value={form.currentPassword}
+                onChange={e => setForm({ ...form, currentPassword: e.target.value })} className="glass-input" />
+              <Input type="password" placeholder="New password (min. 6 characters)" value={form.newPassword}
+                onChange={e => setForm({ ...form, newPassword: e.target.value })} className="glass-input" />
+              <Input type="password" placeholder="Confirm new password" value={form.confirmPassword}
+                onChange={e => setForm({ ...form, confirmPassword: e.target.value })} className="glass-input" />
+            </div>
+          </div>
+          <div className="flex justify-end pt-1">
+            <Button type="submit" disabled={saving} className="px-8">
+              {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              Save Changes
+            </Button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
@@ -95,9 +184,7 @@ function AdminArticles() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  if (isLoading) {
-    return <div className="space-y-3">{[1,2,3].map(i => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}</div>;
-  }
+  if (isLoading) return <div className="space-y-3">{[1,2,3].map(i => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}</div>;
 
   if (editingId) {
     const article = editingId === "new" ? null : articles?.find(a => a.id === editingId);
@@ -114,26 +201,26 @@ function AdminArticles() {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-semibold">Published Articles</h2>
+        <h2 className="text-xl font-semibold">Published Articles</h2>
         <Button onClick={() => setEditingId("new")} className="shadow-sm">
           <Plus className="w-4 h-4 mr-2" /> New Article
         </Button>
       </div>
-
       <div className="grid gap-3">
         <AnimatePresence>
           {articles?.map((article, i) => (
-            <motion.div
-              key={article.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.97 }}
-              transition={{ delay: i * 0.04, duration: 0.25 }}
-            >
-              <div className="glass-card rounded-xl p-5 flex items-center justify-between gap-4 hover:border-primary/20 transition-all duration-200" data-testid={`card-article-${article.id}`}>
+            <motion.div key={article.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97 }} transition={{ delay: i * 0.04, duration: 0.25 }}>
+              <div className="glass-card rounded-xl p-5 flex items-center justify-between gap-4 hover:border-primary/20 transition-all duration-200">
                 <div className="min-w-0">
                   <h3 className="font-semibold text-base leading-snug truncate">{article.title}</h3>
-                  <p className="text-muted-foreground text-sm mt-0.5">By {article.author} · <span className="font-medium" style={{ color: categories?.find(c => c.id === article.categoryId)?.color }}>{article.categoryName}</span>{article.featured && <span className="ml-2 text-primary font-medium">· Featured</span>}</p>
+                  <p className="text-muted-foreground text-sm mt-0.5">
+                    By {article.author} ·{" "}
+                    <span className="font-medium" style={{ color: categories?.find(c => c.id === article.categoryId)?.color }}>
+                      {article.categoryName}
+                    </span>
+                    {article.featured && <span className="ml-2 text-primary font-medium">· Featured</span>}
+                  </p>
                 </div>
                 <div className="flex gap-2 flex-shrink-0">
                   <Button variant="outline" size="sm" onClick={() => setEditingId(article.id)} className="glass-card">
@@ -174,31 +261,23 @@ function ArticleForm({ article, onCancel, categories }: { article: any; onCancel
     coverImage: article?.coverImage || "",
     featured: article?.featured || false,
   });
-
   const create = useCreateArticle();
   const update = useUpdateArticle();
   const queryClient = useQueryClient();
   const { toast } = useToast();
-
   const isPending = create.isPending || update.isPending;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.categoryId) return toast({ title: "Please select an issue", variant: "destructive" });
-
     const payload = { ...formData, categoryId: Number(formData.categoryId) };
-
     const onSuccess = () => {
       queryClient.invalidateQueries({ queryKey: getListArticlesQueryKey() });
       toast({ title: article ? "Article updated!" : "Article published!" });
       onCancel();
     };
-
-    if (article) {
-      update.mutate({ id: article.id, data: payload }, { onSuccess });
-    } else {
-      create.mutate({ data: payload }, { onSuccess });
-    }
+    if (article) update.mutate({ id: article.id, data: payload }, { onSuccess });
+    else create.mutate({ data: payload }, { onSuccess });
   };
 
   return (
@@ -217,47 +296,32 @@ function ArticleForm({ article, onCancel, categories }: { article: any; onCancel
           <div className="space-y-2">
             <Label>Issue / Category</Label>
             <Select value={formData.categoryId} onValueChange={v => setFormData({ ...formData, categoryId: v })}>
-              <SelectTrigger className="glass-input">
-                <SelectValue placeholder="Select an issue" />
-              </SelectTrigger>
+              <SelectTrigger className="glass-input"><SelectValue placeholder="Select an issue" /></SelectTrigger>
               <SelectContent>
-                {categories.map(c => (
-                  <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>
-                ))}
+                {categories.map(c => <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Cover Image URL <span className="text-muted-foreground">(optional)</span></Label>
+            <Label>Cover Image URL <span className="text-muted-foreground text-xs">(optional)</span></Label>
             <Input value={formData.coverImage} onChange={e => setFormData({ ...formData, coverImage: e.target.value })} className="glass-input" placeholder="https://..." />
           </div>
         </div>
-
         <div className="space-y-2">
           <Label>Excerpt <span className="text-muted-foreground text-xs">(shown on cards & previews)</span></Label>
-          <Input required value={formData.excerpt} onChange={e => setFormData({ ...formData, excerpt: e.target.value })} className="glass-input" placeholder="A short summary of the article..." />
+          <Input required value={formData.excerpt} onChange={e => setFormData({ ...formData, excerpt: e.target.value })} className="glass-input" placeholder="A short summary..." />
         </div>
-
         <div className="space-y-2">
           <Label>Content <span className="text-muted-foreground text-xs">(full HTML supported)</span></Label>
-          <RichEditor
-            value={formData.content}
-            onChange={html => setFormData({ ...formData, content: html })}
-          />
+          <RichEditor value={formData.content} onChange={html => setFormData({ ...formData, content: html })} />
         </div>
-
         <div className="flex items-center gap-3 p-4 glass-card rounded-xl">
-          <Switch
-            checked={formData.featured}
-            onCheckedChange={c => setFormData({ ...formData, featured: c })}
-            id="featured"
-          />
+          <Switch checked={formData.featured} onCheckedChange={c => setFormData({ ...formData, featured: c })} id="featured" />
           <div>
             <Label htmlFor="featured" className="cursor-pointer">Featured Article</Label>
             <p className="text-xs text-muted-foreground mt-0.5">Featured articles appear in the hero section on the homepage</p>
           </div>
         </div>
-
         <div className="flex justify-end gap-3 pt-2">
           <Button type="button" variant="outline" onClick={onCancel} className="glass-card">Cancel</Button>
           <Button type="submit" disabled={isPending}>
@@ -293,16 +357,11 @@ function AdminCategories() {
   return (
     <div className="grid md:grid-cols-2 gap-8">
       <div className="space-y-4">
-        <h2 className="text-2xl font-semibold">Issues</h2>
+        <h2 className="text-xl font-semibold">Issues</h2>
         <div className="space-y-2">
           {categories?.map((c, i) => (
-            <motion.div
-              key={c.id}
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: i * 0.05 }}
-              className="glass-card rounded-xl p-4 flex items-center gap-3"
-            >
+            <motion.div key={c.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: i * 0.05 }} className="glass-card rounded-xl p-4 flex items-center gap-3">
               <div className="w-4 h-4 rounded-full flex-shrink-0" style={{ backgroundColor: c.color }} />
               <span className="font-medium flex-grow">{c.name}</span>
               <span className="text-sm text-muted-foreground">/{c.slug}</span>
@@ -310,19 +369,14 @@ function AdminCategories() {
           ))}
         </div>
       </div>
-
       <div className="glass-card rounded-2xl p-6">
         <h3 className="text-xl font-bold mb-5">New Issue</h3>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label>Issue Name</Label>
-            <Input
-              required
-              value={formData.name}
+            <Input required value={formData.name}
               onChange={e => setFormData({ ...formData, name: e.target.value, slug: e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-') })}
-              className="glass-input"
-              placeholder="e.g. Arts & Culture"
-            />
+              className="glass-input" placeholder="e.g. Arts & Culture" />
           </div>
           <div className="space-y-2">
             <Label>Slug</Label>
@@ -336,8 +390,7 @@ function AdminCategories() {
             </div>
           </div>
           <Button type="submit" disabled={create.isPending} className="w-full">
-            {create.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-            Create Issue
+            {create.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Create Issue
           </Button>
         </form>
       </div>
