@@ -7,13 +7,9 @@
  */
 
 export interface ArticleUpdate {
-  /** @minLength 1 */
   title?: string;
-  /** @minLength 1 */
   excerpt?: string;
-  /** @minLength 1 */
   content?: string;
-  /** @minLength 1 */
   author?: string;
   categoryId?: number;
   featured?: boolean;

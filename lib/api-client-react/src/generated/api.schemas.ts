@@ -9,6 +9,28 @@ export interface HealthStatus {
   status: string;
 }
 
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+export interface AuthUser {
+  id: number;
+  email: string;
+  role: string;
+}
+
+export interface AuthResponse {
+  user: AuthUser;
+  token: string;
+}
+
+export interface CreateUserInput {
+  email: string;
+  password: string;
+  role: string;
+}
+
 export interface Article {
   id: number;
   title: string;
@@ -40,13 +62,9 @@ export interface ArticleInput {
 }
 
 export interface ArticleUpdate {
-  /** @minLength 1 */
   title?: string;
-  /** @minLength 1 */
   excerpt?: string;
-  /** @minLength 1 */
   content?: string;
-  /** @minLength 1 */
   author?: string;
   categoryId?: number;
   featured?: boolean;

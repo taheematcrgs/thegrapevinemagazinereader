@@ -2,49 +2,103 @@ import { Switch, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AnimatePresence, motion } from "framer-motion";
+import { useLocation } from "wouter";
 import NotFound from "@/pages/not-found";
-
 import Home from "@/pages/Home";
 import Article from "@/pages/Article";
 import Categories from "@/pages/Categories";
 import CategoryListing from "@/pages/CategoryListing";
 import Search from "@/pages/Search";
 import Admin from "@/pages/Admin";
+import Login from "@/pages/Login";
+import OwnerPanel from "@/pages/OwnerPanel";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { AuthProvider } from "@/lib/auth";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
 
 const queryClient = new QueryClient();
 
+const pageVariants = {
+  initial: { opacity: 0, y: 16 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] } },
+  exit: { opacity: 0, y: -8, transition: { duration: 0.2 } },
+};
+
+function AnimatedPage({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit">
+      {children}
+    </motion.div>
+  );
+}
+
 function Router() {
+  const [location] = useLocation();
+  const isFullPage = location === "/login";
+
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar />
+      {!isFullPage && <Navbar />}
       <main className="flex-grow">
-        <Switch>
-          <Route path="/" component={Home} />
-          <Route path="/articles/:id" component={Article} />
-          <Route path="/categories" component={Categories} />
-          <Route path="/categories/:slug" component={CategoryListing} />
-          <Route path="/search" component={Search} />
-          <Route path="/admin" component={Admin} />
-          <Route component={NotFound} />
-        </Switch>
+        <AnimatePresence mode="wait">
+          <Switch key={location}>
+            <Route path="/">
+              <AnimatedPage><Home /></AnimatedPage>
+            </Route>
+            <Route path="/articles/:id">
+              <AnimatedPage><Article /></AnimatedPage>
+            </Route>
+            <Route path="/categories">
+              <AnimatedPage><Categories /></AnimatedPage>
+            </Route>
+            <Route path="/categories/:slug">
+              <AnimatedPage><CategoryListing /></AnimatedPage>
+            </Route>
+            <Route path="/search">
+              <AnimatedPage><Search /></AnimatedPage>
+            </Route>
+            <Route path="/login">
+              <AnimatedPage><Login /></AnimatedPage>
+            </Route>
+            <Route path="/admin">
+              <AnimatedPage>
+                <ProtectedRoute requireRole="admin">
+                  <Admin />
+                </ProtectedRoute>
+              </AnimatedPage>
+            </Route>
+            <Route path="/owner">
+              <AnimatedPage>
+                <ProtectedRoute requireRole="owner">
+                  <OwnerPanel />
+                </ProtectedRoute>
+              </AnimatedPage>
+            </Route>
+            <Route>
+              <AnimatedPage><NotFound /></AnimatedPage>
+            </Route>
+          </Switch>
+        </AnimatePresence>
       </main>
-      <Footer />
+      {!isFullPage && <Footer />}
     </div>
   );
 }
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <AuthProvider>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <Router />
+          </WouterRouter>
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </AuthProvider>
   );
 }
 

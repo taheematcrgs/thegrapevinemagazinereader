@@ -1,0 +1,2 @@
+- [Grapevine auth setup](grapevine-auth.md) — session token auth, owner hardcoded, bcryptjs installed in api-server
+- [Grapevine API server zod](grapevine-zod.md) — api-server cannot import zod directly; use @workspace/api-zod generated schemas only

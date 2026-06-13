@@ -9,7 +9,6 @@ import * as zod from 'zod';
 
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -18,7 +17,63 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
- * Returns all articles, optionally filtered
+ * @summary Login
+ */
+export const LoginBody = zod.object({
+  "email": zod.string(),
+  "password": zod.string()
+})
+
+export const LoginResponse = zod.object({
+  "user": zod.object({
+  "id": zod.number(),
+  "email": zod.string(),
+  "role": zod.string()
+}),
+  "token": zod.string()
+})
+
+
+/**
+ * @summary Get current user
+ */
+export const GetMeResponse = zod.object({
+  "id": zod.number(),
+  "email": zod.string(),
+  "role": zod.string()
+})
+
+
+/**
+ * @summary List admin users (owner only)
+ */
+export const ListUsersResponseItem = zod.object({
+  "id": zod.number(),
+  "email": zod.string(),
+  "role": zod.string()
+})
+export const ListUsersResponse = zod.array(ListUsersResponseItem)
+
+
+/**
+ * @summary Create admin user (owner only)
+ */
+export const CreateUserBody = zod.object({
+  "email": zod.string(),
+  "password": zod.string(),
+  "role": zod.string()
+})
+
+
+/**
+ * @summary Remove admin user (owner only)
+ */
+export const DeleteUserParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
  * @summary List articles
  */
 export const ListArticlesQueryParams = zod.object({
@@ -135,17 +190,11 @@ export const UpdateArticleParams = zod.object({
   "id": zod.coerce.number()
 })
 
-
-
-
-
-
-
 export const UpdateArticleBody = zod.object({
-  "title": zod.string().min(1).optional(),
-  "excerpt": zod.string().min(1).optional(),
-  "content": zod.string().min(1).optional(),
-  "author": zod.string().min(1).optional(),
+  "title": zod.string().optional(),
+  "excerpt": zod.string().optional(),
+  "content": zod.string().optional(),
+  "author": zod.string().optional(),
   "categoryId": zod.number().optional(),
   "featured": zod.boolean().optional(),
   "coverImage": zod.string().optional()
